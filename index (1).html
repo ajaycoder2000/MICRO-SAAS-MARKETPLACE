@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PostFlow — Post Everywhere, Once</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Instrument Serif', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::selection { background: rgba(255,255,255,0.2); color: white; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0c0a09; }
+    ::-webkit-scrollbar-thumb { background: #292524; border-radius: 3px; }
+    .serif-title { font-family: 'Instrument Serif', serif; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes slideIn { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+    .animate-float { animation: float 6s ease-in-out infinite; }
+    .animate-float-delay { animation: float 6s ease-in-out 2s infinite; }
+    .animate-float-delay2 { animation: float 6s ease-in-out 4s infinite; }
+    .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+    .slide-in { animation: slideIn 0.6s ease-out forwards; }
+    .gradient-text { background: linear-gradient(135deg, #f5f5f4, #a8a29e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .card-hover { transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.2); }
+    .brand-scroll { animation: scrollBrands 30s linear infinite; }
+    @keyframes scrollBrands { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .pricing-popular { position: relative; overflow: hidden; }
+    .pricing-popular::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: linear-gradient(90deg, transparent, #f5f5f4, transparent); }
+    .modal-overlay { transition: opacity 0.3s ease; }
+    .modal-content { transition: transform 0.3s ease, opacity 0.3s ease; }
+    .toast { animation: slideInRight 0.4s ease-out forwards; }
+    @keyframes slideInRight { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+    .toast-exit { animation: slideOutRight 0.3s ease-in forwards; }
+    @keyframes slideOutRight { from{transform:translateX(0);opacity:1} to{transform:translateX(100%);opacity:0} }
+  </style>
+</head>
+<body class="bg-[#0c0a09] text-stone-100 font-sans antialiased overflow-x-hidden">
+  <div id="toastContainer" class="fixed top-6 right-6 z-[100] flex flex-col gap-3"></div>
+  <nav class="fixed top-0 left-0 right-0 z-50 h-16 bg-[#0c0a09]/80 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center"><i data-lucide="send" class="w-4 h-4 text-stone-950"></i></div>
+        <span class="text-lg font-semibold tracking-tight">PostFlow</span>
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#features" class="text-sm text-stone-400 hover:text-stone-100 transition-colors">Features</a>
+        <a href="#how-it-works" class="text-sm text-stone-400 hover:text-stone-100 transition-colors">How It Works</a>
+        <a href="#pricing" class="text-sm text-stone-400 hover:text-stone-100 transition-colors">Pricing</a>
+        <a href="#testimonials" class="text-sm text-stone-400 hover:text-stone-100 transition-colors">Reviews</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="openAuth('login')" class="hidden sm:inline-flex text-sm text-stone-400 hover:text-stone-100 transition-colors px-4 py-2">Log In</button>
+        <button onclick="openAuth('signup')" class="text-sm font-medium bg-stone-100 text-stone-950 px-5 py-2.5 rounded-lg hover:bg-white transition-all">Get Started Free</button>
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-stone-400 hover:text-stone-100 transition-colors"><i data-lucide="menu" class="w-5 h-5"></i></button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden bg-[#0c0a09]/95 backdrop-blur-xl border-b border-white/5 px-6 py-6 space-y-4">
+      <a href="#features" class="block text-sm text-stone-400 hover:text-stone-100 transition-colors" onclick="toggleMobileMenu()">Features</a>
+      <a href="#how-it-works" class="block text-sm text-stone-400 hover:text-stone-100 transition-colors" onclick="toggleMobileMenu()">How It Works</a>
+      <a href="#pricing" class="block text-sm text-stone-400 hover:text-stone-100 transition-colors" onclick="toggleMobileMenu()">Pricing</a>
+      <a href="#testimonials" class="block text-sm text-stone-400 hover:text-stone-100 transition-colors" onclick="toggleMobileMenu()">Reviews</a>
+      <button onclick="openAuth('login');toggleMobileMenu()" class="block text-sm text-stone-400 hover:text-stone-100 transition-colors">Log In</button>
+    </div>
+  </nav>
+  <section class="min-h-screen pt-20 flex items-center relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-stone-100/5 blur-[120px]"></div>
+      <div class="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-stone-100/3 blur-[100px]"></div>
+    </div>
+    <div class="absolute top-32 left-[8%] animate-float opacity-40 hidden lg:block">
+      <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-sm">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      </div>
+    </div>
+    <div class="absolute top-48 right-[10%] animate-float-delay opacity-40 hidden lg:block">
+      <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-sm">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+      </div>
+    </div>
+    <div class="absolute bottom-40 left-[12%] animate-float-delay2 opacity-30 hidden lg:block">
+      <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-sm">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+      </div>
+    </div>
+    <div class="absolute bottom-32 right-[8%] animate-float opacity-30 hidden lg:block">
+      <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-sm">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 w-full relative z-10">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8 fade-in-up" style="animation-delay:0.1s">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs font-medium text-stone-400 uppercase tracking-wider">Trusted by 12,000+ creators & teams</span>
+        </div>
+        <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-medium tracking-tight leading-[0.9] mb-8 fade-in-up" style="animation-delay:0.2s">
+          One post.<br><span class="serif-title italic gradient-text">Every platform.</span>
+        </h1>
+        <p class="text-lg md:text-xl text-stone-400 font-light leading-relaxed max-w-2xl mx-auto mb-10 fade-in-up" style="animation-delay:0.35s">
+          Stop copy-pasting across tabs. Write once, customize per platform, and publish to LinkedIn, Twitter/X, Instagram, Facebook, Pinterest, YouTube & more — <span class="text-stone-200">all in a single click.</span>
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16 fade-in-up" style="animation-delay:0.5s">
+          <button onclick="openAuth('signup')" class="group bg-stone-100 text-stone-950 px-8 py-4 rounded-xl font-medium text-sm hover:bg-white transition-all flex items-center gap-2">
+            Start Posting Free
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </button>
+          <button onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})" class="px-8 py-4 rounded-xl font-medium text-sm text-stone-300 border border-white/10 hover:bg-white/5 hover:border-white/20 transition-all flex items-center gap-2">
+            <i data-lucide="play-circle" class="w-4 h-4"></i>
+            See How It Works
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 fade-in-up" style="animation-delay:0.65s">
+          <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-stone-400">LinkedIn</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-stone-400">Twitter / X</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-stone-400">Instagram</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-stone-400">Facebook</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-stone-400">Pinterest</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-stone-400">YouTube</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-stone-400">TikTok</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-stone-400">Threads</span>
+          <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-stone-400">Reddit</span>
+          <span class="px-3 py-1.5 rounded-full bg-stone-800/50 border border-white/5 text-xs text-stone-500">+12 more</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="py-20 border-t border-white/5 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 mb-10">
+      <p class="text-center text-xs font-semibold text-stone-600 uppercase tracking-[0.2em]">Trusted by teams at world-class companies</p>
+    </div>
+    <div class="relative">
+      <div class="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-[#0c0a09] to-transparent z-10"></div>
+      <div class="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-[#0c0a09] to-transparent z-10"></div>
+      <div class="flex brand-scroll" style="width: max-content;">
+        <div class="flex items-center gap-16 px-8">
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Google</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Microsoft</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Spotify</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Airbnb</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Stripe</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Notion</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Shopify</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Slack</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Figma</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Vercel</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">HubSpot</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Dropbox</span>
+        </div>
+        <div class="flex items-center gap-16 px-8">
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Google</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Microsoft</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Spotify</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Airbnb</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Stripe</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Notion</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Shopify</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Slack</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Figma</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Vercel</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">HubSpot</span>
+          <span class="text-2xl font-semibold text-stone-700 whitespace-nowrap tracking-tight">Dropbox</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="py-24 px-6">
+    <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div class="text-center"><div class="text-4xl md:text-5xl font-medium tracking-tight mb-2">12K<span class="text-stone-500">+</span></div><div class="text-sm text-stone-500">Active Users</div></div>
+      <div class="text-center"><div class="text-4xl md:text-5xl font-medium tracking-tight mb-2">2.4M</div><div class="text-sm text-stone-500">Posts Published</div></div>
+      <div class="text-center"><div class="text-4xl md:text-5xl font-medium tracking-tight mb-2">21</div><div class="text-sm text-stone-500">Platforms Supported</div></div>
+      <div class="text-center"><div class="text-4xl md:text-5xl font-medium tracking-tight mb-2">98<span class="text-stone-500">%</span></div><div class="text-sm text-stone-500">Uptime SLA</div></div>
+    </div>
+  </section>
+  <section id="features" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="max-w-2xl mb-16">
+        <span class="text-xs font-semibold text-stone-500 uppercase tracking-[0.2em] mb-4 block">Features</span>
+        <h2 class="text-4xl md:text-5xl font-medium tracking-tight leading-[0.95] mb-6">Everything you need to <span class="serif-title italic">dominate</span> social media</h2>
+        <p class="text-stone-400 font-light leading-relaxed text-lg">From drafting to scheduling to analytics — PostFlow handles your entire social workflow so you can focus on creating.</p>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05] group">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-6 group-hover:bg-white/10 transition-colors"><i data-lucide="layers" class="w-5 h-5 text-stone-300"></i></div>
+          <h3 class="text-lg font-medium tracking-tight mb-3">Multi-Platform Publishing</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Post to LinkedIn, Twitter/X, Instagram, Facebook, Pinterest, YouTube, TikTok, Threads, Reddit, and 12 more platforms simultaneously.</p>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05] group">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-6 group-hover:bg-white/10 transition-colors"><i data-lucide="wand-2" class="w-5 h-5 text-stone-300"></i></div>
+          <h3 class="text-lg font-medium tracking-tight mb-3">AI-Powered Customization</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Automatically adapts your post for each platform — hashtags for Instagram, threads for Twitter, professional tone for LinkedIn.</p>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05] group">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-6 group-hover:bg-white/10 transition-colors"><i data-lucide="calendar-clock" class="w-5 h-5 text-stone-300"></i></div>
+          <h3 class="text-lg font-medium tracking-tight mb-3">Smart Scheduling</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Schedule posts at the best time for each platform. AI analyzes your audience's peak engagement hours automatically.</p>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05] group">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-6 group-hover:bg-white/10 transition-colors"><i data-lucide="bar-chart-3" class="w-5 h-5 text-stone-300"></i></div>
+          <h3 class="text-lg font-medium tracking-tight mb-3">Unified Analytics</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Track likes, shares, comments, and reach across all platforms in one beautiful dashboard. No more tab-switching.</p>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05] group">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-6 group-hover:bg-white/10 transition-colors"><i data-lucide="image-plus" class="w-5 h-5 text-stone-300"></i></div>
+          <h3 class="text-lg font-medium tracking-tight mb-3">Media Library</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Upload once, auto-resize for every platform. Support for images, videos, carousels, and stories with built-in editing.</p>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05] group">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-6 group-hover:bg-white/10 transition-colors"><i data-lucide="users" class="w-5 h-5 text-stone-300"></i></div>
+          <h3 class="text-lg font-medium tracking-tight mb-3">Team Collaboration</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Invite team members, set approval workflows, assign roles, and review posts before they go live. Built for teams.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="how-it-works" class="py-24 px-6 relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-white/[0.01] to-transparent pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto relative z-10">
+      <div class="text-center max-w-2xl mx-auto mb-20">
+        <span class="text-xs font-semibold text-stone-500 uppercase tracking-[0.2em] mb-4 block">How It Works</span>
+        <h2 class="text-4xl md:text-5xl font-medium tracking-tight leading-[0.95] mb-6">Three steps to <span class="serif-title italic">social freedom</span></h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8 md:gap-12">
+        <div class="relative">
+          <div class="text-7xl font-light text-white/[0.04] mb-6 font-serif">01</div>
+          <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-6"><i data-lucide="link" class="w-5 h-5 text-stone-300"></i></div>
+          <h3 class="text-xl font-medium tracking-tight mb-3">Connect Your Accounts</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Securely link all your social media accounts with OAuth. Takes less than 2 minutes for all platforms.</p>
+        </div>
+        <div class="relative">
+          <div class="text-7xl font-light text-white/[0.04] mb-6 font-serif">02</div>
+          <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-6"><i data-lucide="pen-tool" class="w-5 h-5 text-stone-300"></i></div>
+          <h3 class="text-xl font-medium tracking-tight mb-3">Create Your Post</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Write your content in our rich editor. AI auto-customizes for each platform — or tweak manually per channel.</p>
+        </div>
+        <div class="relative">
+          <div class="text-7xl font-light text-white/[0.04] mb-6 font-serif">03</div>
+          <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-6"><i data-lucide="rocket" class="w-5 h-5 text-stone-300"></i></div>
+          <h3 class="text-xl font-medium tracking-tight mb-3">Publish or Schedule</h3>
+          <p class="text-sm text-stone-500 leading-relaxed">Hit publish instantly or schedule for the perfect time. Your post goes live everywhere at once.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="portfolio" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-xs font-semibold text-stone-500 uppercase tracking-[0.2em] mb-4 block">App Preview</span>
+        <h2 class="text-4xl md:text-5xl font-medium tracking-tight leading-[0.95] mb-6">Beautifully <span class="serif-title italic">designed</span> for speed</h2>
+        <p class="text-stone-400 font-light leading-relaxed text-lg">A clean, distraction-free interface that makes multi-platform posting feel effortless.</p>
+      </div>
+      <div class="relative rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden shadow-2xl">
+        <div class="flex items-center gap-2 px-5 py-3.5 border-b border-white/5 bg-white/[0.02]">
+          <div class="w-3 h-3 rounded-full bg-white/10"></div>
+          <div class="w-3 h-3 rounded-full bg-white/10"></div>
+          <div class="w-3 h-3 rounded-full bg-white/10"></div>
+          <div class="flex-1 flex justify-center"><div class="px-4 py-1 rounded-md bg-white/5 text-xs text-stone-500">app.postflow.io/dashboard</div></div>
+        </div>
+        <div class="p-6 md:p-8 grid lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-medium">New Post</h4>
+              <div class="flex gap-2">
+                <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs text-stone-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>LinkedIn</span>
+                <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs text-stone-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-stone-300"></span>Twitter</span>
+                <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs text-stone-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>Instagram</span>
+                <span class="px-2.5 py-1 rounded-md bg-white/5 text-xs text-stone-400 hidden sm:flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Facebook</span>
+              </div>
+            </div>
+            <div class="min-h-[180px] p-4 rounded-xl bg-white/[0.03] border border-white/5 text-sm text-stone-500 leading-relaxed">
+              Just shipped a massive update to PostFlow 🚀<br><br>We now support scheduling across 21 platforms, AI-powered content adaptation, and a brand-new analytics dashboard.<br><br>Building in public has been incredible. Here's what we learned after 6 months of shipping every week...<br><br><span class="text-stone-600">#buildinpublic #saas #socialmedia</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-10 rounded-lg bg-white/[0.03] border border-white/5 flex items-center px-4">
+                <i data-lucide="paperclip" class="w-4 h-4 text-stone-600 mr-3"></i>
+                <span class="text-xs text-stone-600">Attach images, videos, or GIFs</span>
+              </div>
+              <button class="px-5 py-2.5 rounded-lg bg-stone-100 text-stone-950 text-sm font-medium hover:bg-white transition-all">Publish Now</button>
+              <button class="px-4 py-2.5 rounded-lg border border-white/10 text-sm text-stone-400 hover:bg-white/5 transition-all">Schedule</button>
+            </div>
+          </div>
+          <div class="space-y-5">
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5">
+              <h5 class="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-3">AI Suggestions</h5>
+              <div class="space-y-2.5">
+                <div class="p-3 rounded-lg bg-white/[0.03] border border-white/5 cursor-pointer hover:border-white/10 transition-colors">
+                  <p class="text-xs text-stone-400 mb-1.5">LinkedIn version</p>
+                  <p class="text-xs text-stone-300 leading-relaxed">I'm thrilled to announce a major milestone for PostFlow...</p>
+                </div>
+                <div class="p-3 rounded-lg bg-white/[0.03] border border-white/5 cursor-pointer hover:border-white/10 transition-colors">
+                  <p class="text-xs text-stone-400 mb-1.5">Twitter thread</p>
+                  <p class="text-xs text-stone-300 leading-relaxed">🧵 Thread: What we learned shipping weekly for 6 months...</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5">
+              <h5 class="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-3">Best Time to Post</h5>
+              <div class="space-y-2">
+                <div class="flex justify-between text-xs"><span class="text-stone-500">LinkedIn</span><span class="text-stone-300">Tue 9:00 AM</span></div>
+                <div class="flex justify-between text-xs"><span class="text-stone-500">Twitter</span><span class="text-stone-300">Wed 12:30 PM</span></div>
+                <div class="flex justify-between text-xs"><span class="text-stone-500">Instagram</span><span class="text-stone-300">Thu 6:00 PM</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="testimonials" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-xs font-semibold text-stone-500 uppercase tracking-[0.2em] mb-4 block">Testimonials</span>
+        <h2 class="text-4xl md:text-5xl font-medium tracking-tight leading-[0.95] mb-6">Loved by <span class="serif-title italic">creators</span> worldwide</h2>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
+          <div class="flex gap-1 mb-5"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i></div>
+          <p class="text-sm text-stone-300 leading-relaxed mb-6">"PostFlow saved me 3+ hours every week. I used to manually copy-paste across 6 platforms. Now I write once and it adapts perfectly for each. The AI customization is genuinely magical."</p>
+          <div class="flex items-center gap-3">
+            <img src="https://picsum.photos/seed/sarah-chen/80/80.jpg" class="w-10 h-10 rounded-full object-cover" alt="Sarah Chen">
+            <div><div class="text-sm font-medium">Sarah Chen</div><div class="text-xs text-stone-500">Content Lead, Stripe</div></div>
+          </div>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
+          <div class="flex gap-1 mb-5"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i></div>
+          <p class="text-sm text-stone-300 leading-relaxed mb-6">"As a solo founder building in public, my time is everything. PostFlow lets me maintain a presence on 8 platforms without it becoming a full-time job. Absolute game-changer."</p>
+          <div class="flex items-center gap-3">
+            <img src="https://picsum.photos/seed/marcus-johnson/80/80.jpg" class="w-10 h-10 rounded-full object-cover" alt="Marcus Johnson">
+            <div><div class="text-sm font-medium">Marcus Johnson</div><div class="text-xs text-stone-500">Founder, ShipFast</div></div>
+          </div>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
+          <div class="flex gap-1 mb-5"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i></div>
+          <p class="text-sm text-stone-300 leading-relaxed mb-6">"The team collaboration features are what sold us. Our marketing team of 5 now has a proper approval workflow. No more Slack screenshots asking 'is this good to post?'"</p>
+          <div class="flex items-center gap-3">
+            <img src="https://picsum.photos/seed/emily-park/80/80.jpg" class="w-10 h-10 rounded-full object-cover" alt="Emily Park">
+            <div><div class="text-sm font-medium">Emily Park</div><div class="text-xs text-stone-500">CMO, Notion</div></div>
+          </div>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
+          <div class="flex gap-1 mb-5"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i></div>
+          <p class="text-sm text-stone-300 leading-relaxed mb-6">"I manage social for 3 different brands. PostFlow's workspace feature lets me switch between them seamlessly. The unified analytics alone is worth 10x the price."</p>
+          <div class="flex items-center gap-3">
+            <img src="https://picsum.photos/seed/david-kim-agency/80/80.jpg" class="w-10 h-10 rounded-full object-cover" alt="David Kim">
+            <div><div class="text-sm font-medium">David Kim</div><div class="text-xs text-stone-500">Social Director, Ogilvy</div></div>
+          </div>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
+          <div class="flex gap-1 mb-5"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-stone-600"></i></div>
+          <p class="text-sm text-stone-300 leading-relaxed mb-6">"The smart scheduling is scarily accurate. My engagement went up 40% in the first month just from posting at better times. Didn't change my content at all."</p>
+          <div class="flex items-center gap-3">
+            <img src="https://picsum.photos/seed/aisha-rahman/80/80.jpg" class="w-10 h-10 rounded-full object-cover" alt="Aisha Rahman">
+            <div><div class="text-sm font-medium">Aisha Rahman</div><div class="text-xs text-stone-500">Creator, 500K followers</div></div>
+          </div>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
+          <div class="flex gap-1 mb-5"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i></div>
+          <p class="text-sm text-stone-300 leading-relaxed mb-6">"We migrated from Hootsuite and Buffer. PostFlow is faster, cheaper, and the AI features are years ahead. Our entire 15-person social team switched in a day."</p>
+          <div class="flex items-center gap-3">
+            <img src="https://picsum.photos/seed/james-morrison/80/80.jpg" class="w-10 h-10 rounded-full object-cover" alt="James Morrison">
+            <div><div class="text-sm font-medium">James Morrison</div><div class="text-xs text-stone-500">VP Marketing, HubSpot</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="pricing" class="py-24 px-6 relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-white/[0.01] to-transparent pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto relative z-10">
+      <div class="text-center max-w-2xl mx-auto mb-6">
+        <span class="text-xs font-semibold text-stone-500 uppercase tracking-[0.2em] mb-4 block">Pricing</span>
+        <h2 class="text-4xl md:text-5xl font-medium tracking-tight leading-[0.95] mb-6">Simple, <span class="serif-title italic">transparent</span> pricing</h2>
+        <p class="text-stone-400 font-light leading-relaxed text-lg">Start free. Upgrade when you're ready. No hidden fees, no contracts.</p>
+      </div>
+      <div class="flex items-center justify-center gap-4 mb-14">
+        <span class="text-sm text-stone-400" id="monthlyLabel">Monthly</span>
+        <button onclick="togglePricing()" id="pricingToggle" class="relative w-12 h-6 rounded-full bg-white/10 border border-white/10 transition-colors">
+          <div id="toggleDot" class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-stone-100 transition-transform duration-300"></div>
+        </button>
+        <span class="text-sm text-stone-400" id="yearlyLabel">Yearly <span class="text-emerald-400 text-xs font-medium">Save 20%</span></span>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
+          <div class="mb-6"><h3 class="text-lg font-medium mb-1">Starter</h3><p class="text-xs text-stone-500">For individual creators getting started</p></div>
+          <div class="mb-6"><span class="text-4xl font-medium tracking-tight">$0</span><span class="text-sm text-stone-500">/month</span></div>
+          <button onclick="openAuth('signup')" class="w-full py-3 rounded-lg border border-white/10 text-sm font-medium text-stone-300 hover:bg-white/5 transition-all mb-8">Get Started</button>
+          <ul class="space-y-3">
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>3 social accounts</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>10 posts per month</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Basic scheduling</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Basic analytics</li>
+            <li class="flex items-center gap-3 text-sm text-stone-600"><i data-lucide="x" class="w-4 h-4 text-stone-700 shrink-0"></i>AI customization</li>
+            <li class="flex items-center gap-3 text-sm text-stone-600"><i data-lucide="x" class="w-4 h-4 text-stone-700 shrink-0"></i>Team collaboration</li>
+          </ul>
+        </div>
+        <div class="card-hover pricing-popular p-8 rounded-2xl bg-white/[0.04] border border-white/[0.15] relative">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-stone-100 text-stone-950 text-xs font-semibold">Most Popular</div>
+          <div class="mb-6"><h3 class="text-lg font-medium mb-1">Pro</h3><p class="text-xs text-stone-500">For serious creators & small teams</p></div>
+          <div class="mb-6"><span class="text-4xl font-medium tracking-tight price-monthly">$19</span><span class="text-4xl font-medium tracking-tight price-yearly hidden">$15</span><span class="text-sm text-stone-500">/month</span></div>
+          <button onclick="openAuth('signup')" class="w-full py-3 rounded-lg bg-stone-100 text-stone-950 text-sm font-medium hover:bg-white transition-all mb-8">Start 14-Day Free Trial</button>
+          <ul class="space-y-3">
+            <li class="flex items-center gap-3 text-sm text-stone-300"><i data-lucide="check" class="w-4 h-4 text-stone-400 shrink-0"></i>15 social accounts</li>
+            <li class="flex items-center gap-3 text-sm text-stone-300"><i data-lucide="check" class="w-4 h-4 text-stone-400 shrink-0"></i>Unlimited posts</li>
+            <li class="flex items-center gap-3 text-sm text-stone-300"><i data-lucide="check" class="w-4 h-4 text-stone-400 shrink-0"></i>Smart scheduling</li>
+            <li class="flex items-center gap-3 text-sm text-stone-300"><i data-lucide="check" class="w-4 h-4 text-stone-400 shrink-0"></i>Advanced analytics</li>
+            <li class="flex items-center gap-3 text-sm text-stone-300"><i data-lucide="check" class="w-4 h-4 text-stone-400 shrink-0"></i>AI customization</li>
+            <li class="flex items-center gap-3 text-sm text-stone-300"><i data-lucide="check" class="w-4 h-4 text-stone-400 shrink-0"></i>3 team members</li>
+            <li class="flex items-center gap-3 text-sm text-stone-300"><i data-lucide="check" class="w-4 h-4 text-stone-400 shrink-0"></i>Media library (5GB)</li>
+          </ul>
+        </div>
+        <div class="card-hover p-8 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
+          <div class="mb-6"><h3 class="text-lg font-medium mb-1">Business</h3><p class="text-xs text-stone-500">For agencies & large marketing teams</p></div>
+          <div class="mb-6"><span class="text-4xl font-medium tracking-tight price-monthly">$49</span><span class="text-4xl font-medium tracking-tight price-yearly hidden">$39</span><span class="text-sm text-stone-500">/month</span></div>
+          <button onclick="openAuth('signup')" class="w-full py-3 rounded-lg border border-white/10 text-sm font-medium text-stone-300 hover:bg-white/5 transition-all mb-8">Start 14-Day Free Trial</button>
+          <ul class="space-y-3">
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Unlimited accounts</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Unlimited posts</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Smart scheduling</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Custom analytics & reports</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Advanced AI + brand voice</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Unlimited team members</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Media library (100GB)</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Approval workflows</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>Priority support</li>
+            <li class="flex items-center gap-3 text-sm text-stone-400"><i data-lucide="check" class="w-4 h-4 text-stone-500 shrink-0"></i>API access</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="py-32 px-6 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none"><div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-stone-100/[0.03] blur-[120px]"></div></div>
+    <div class="max-w-3xl mx-auto text-center relative z-10">
+      <h2 class="text-4xl md:text-6xl font-medium tracking-tight leading-[0.95] mb-6">Ready to reclaim your <span class="serif-title italic">time?</span></h2>
+      <p class="text-lg text-stone-400 font-light leading-relaxed mb-10 max-w-xl mx-auto">Join 12,000+ creators who post everywhere in seconds. Free to start, no credit card required.</p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button onclick="openAuth('signup')" class="group bg-stone-100 text-stone-950 px-8 py-4 rounded-xl font-medium text-sm hover:bg-white transition-all flex items-center gap-2">
+          Get Started Free — No Credit Card
+          <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+  <footer class="border-t border-white/5 py-16 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-10 mb-16">
+        <div class="col-span-2 md:col-span-1">
+          <div class="flex items-center gap-2.5 mb-4"><div class="w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center"><i data-lucide="send" class="w-4 h-4 text-stone-950"></i></div><span class="text-lg font-semibold tracking-tight">PostFlow</span></div>
+          <p class="text-sm text-stone-600 leading-relaxed">Post everywhere. Once.</p>
+        </div>
+        <div>
+          <h5 class="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-4">Product</h5>
+          <ul class="space-y-3"><li><a href="#features" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Features</a></li><li><a href="#pricing" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Pricing</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Integrations</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Changelog</a></li></ul>
+        </div>
+        <div>
+          <h5 class="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-4">Company</h5>
+          <ul class="space-y-3"><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">About</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Blog</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Careers</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Press</a></li></ul>
+        </div>
+        <div>
+          <h5 class="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-4">Resources</h5>
+          <ul class="space-y-3"><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Help Center</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">API Docs</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Community</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Status</a></li></ul>
+        </div>
+        <div>
+          <h5 class="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-4">Legal</h5>
+          <ul class="space-y-3"><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Privacy</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Terms</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">Security</a></li><li><a href="#" class="text-sm text-stone-500 hover:text-stone-200 transition-colors">GDPR</a></li></ul>
+        </div>
+      </div>
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-white/5">
+        <p class="text-xs text-stone-600">\u00a9 2025 PostFlow. All rights reserved.</p>
+        <div class="flex items-center gap-5">
+          <a href="#" class="text-stone-600 hover:text-stone-300 transition-colors"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+          <a href="#" class="text-stone-600 hover:text-stone-300 transition-colors"><i data-lucide="github" class="w-4 h-4"></i></a>
+          <a href="#" class="text-stone-600 hover:text-stone-300 transition-colors"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
+          <a href="#" class="text-stone-600 hover:text-stone-300 transition-colors"><i data-lucide="youtube" class="w-4 h-4"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <div id="authModal" class="fixed inset-0 z-[90] hidden">
+    <div class="modal-overlay absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeAuth()"></div>
+    <div class="modal-content absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md">
+      <div class="bg-[#1c1917] border border-white/10 rounded-2xl p-8 shadow-2xl mx-4 relative">
+        <button onclick="closeAuth()" class="absolute top-4 right-4 p-2 text-stone-500 hover:text-stone-200 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <div class="flex mb-8 bg-white/5 rounded-lg p-1">
+          <button onclick="switchAuthTab('login')" id="tabLogin" class="flex-1 py-2.5 rounded-md text-sm font-medium transition-all bg-white/10 text-stone-100">Log In</button>
+          <button onclick="switchAuthTab('signup')" id="tabSignup" class="flex-1 py-2.5 rounded-md text-sm font-medium transition-all text-stone-500 hover:text-stone-300">Sign Up</button>
+        </div>
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div><label class="block text-xs font-medium text-stone-400 mb-2">Email</label><input type="email" id="loginEmail" required placeholder="you@company.com" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-sm text-stone-100 placeholder-stone-600 focus:outline-none focus:border-white/20 transition-colors"></div>
+          <div><label class="block text-xs font-medium text-stone-400 mb-2">Password</label><div class="relative"><input type="password" id="loginPassword" required placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-sm text-stone-100 placeholder-stone-600 focus:outline-none focus:border-white/20 transition-colors pr-10"><button type="button" onclick="togglePassword('loginPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-600 hover:text-stone-400 transition-colors"><i data-lucide="eye" class="w-4 h-4"></i></button></div></div>
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded bg-white/5 border-white/10 text-stone-100 focus:ring-stone-800"><span class="text-xs text-stone-500">Remember me</span></label>
+            <a href="#" class="text-xs text-stone-400 hover:text-stone-200 transition-colors">Forgot password?</a>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-lg bg-stone-100 text-stone-950 text-sm font-medium hover:bg-white transition-all">Log In</button>
+          <div class="relative my-6"><div class="absolute inset-0 flex items-center"><div class="w-full border-t border-white/5"></div></div><div class="relative flex justify-center text-xs"><span class="px-3 bg-[#1c1917] text-stone-600">or continue with</span></div></div>
+          <div class="grid grid-cols-3 gap-3">
+            <button type="button" onclick="socialAuth('Google')" class="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-white/10 hover:bg-white/5 transition-all"><svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></button>
+            <button type="button" onclick="socialAuth('GitHub')" class="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-white/10 hover:bg-white/5 transition-all"><i data-lucide="github" class="w-4 h-4 text-stone-300"></i></button>
+            <button type="button" onclick="socialAuth('X')" class="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-white/10 hover:bg-white/5 transition-all"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></button>
+          </div>
+        </form>
+        <form id="signupForm" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+          <div><label class="block text-xs font-medium text-stone-400 mb-2">Full Name</label><input type="text" id="signupName" required placeholder="John Doe" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-sm text-stone-100 placeholder-stone-600 focus:outline-none focus:border-white/20 transition-colors"></div>
+          <div><label class="block text-xs font-medium text-stone-400 mb-2">Email</label><input type="email" id="signupEmail" required placeholder="you@company.com" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-sm text-stone-100 placeholder-stone-600 focus:outline-none focus:border-white/20 transition-colors"></div>
+          <div><label class="block text-xs font-medium text-stone-400 mb-2">Password</label><div class="relative"><input type="password" id="signupPassword" required minlength="8" placeholder="Min 8 characters" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-sm text-stone-100 placeholder-stone-600 focus:outline-none focus:border-white/20 transition-colors pr-10"><button type="button" onclick="togglePassword('signupPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-600 hover:text-stone-400 transition-colors"><i data-lucide="eye" class="w-4 h-4"></i></button></div><div class="flex gap-1 mt-2"><div id="str1" class="h-1 flex-1 rounded-full bg-white/10 transition-colors"></div><div id="str2" class="h-1 flex-1 rounded-full bg-white/10 transition-colors"></div><div id="str3" class="h-1 flex-1 rounded-full bg-white/10 transition-colors"></div><div id="str4" class="h-1 flex-1 rounded-full bg-white/10 transition-colors"></div></div><p id="strengthText" class="text-xs text-stone-600 mt-1"></p></div>
+          <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" required class="w-4 h-4 mt-0.5 rounded bg-white/5 border-white/10 text-stone-100 focus:ring-stone-800"><span class="text-xs text-stone-500">I agree to the <a href="#" class="text-stone-300 hover:text-stone-100 underline">Terms of Service</a> and <a href="#" class="text-stone-300 hover:text-stone-100 underline">Privacy Policy</a></span></label>
+          <button type="submit" class="w-full py-3 rounded-lg bg-stone-100 text-stone-950 text-sm font-medium hover:bg-white transition-all">Create Account</button>
+          <div class="relative my-6"><div class="absolute inset-0 flex items-center"><div class="w-full border-t border-white/5"></div></div><div class="relative flex justify-center text-xs"><span class="px-3 bg-[#1c1917] text-stone-600">or continue with</span></div></div>
+          <div class="grid grid-cols-3 gap-3">
+            <button type="button" onclick="socialAuth('Google')" class="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-white/10 hover:bg-white/5 transition-all"><svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></button>
+            <button type="button" onclick="socialAuth('GitHub')" class="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-white/10 hover:bg-white/5 transition-all"><i data-lucide="github" class="w-4 h-4 text-stone-300"></i></button>
+            <button type="button" onclick="socialAuth('X')" class="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-white/10 hover:bg-white/5 transition-all"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+    lucide.createIcons();
+    function toggleMobileMenu(){document.getElementById('mobileMenu').classList.toggle('hidden')}
+    let isYearly=false;
+    function togglePricing(){isYearly=!isYearly;const d=document.getElementById('toggleDot');document.querySelectorAll('.price-monthly').forEach(e=>isYearly?e.classList.add('hidden'):e.classList.remove('hidden'));document.querySelectorAll('.price-yearly').forEach(e=>isYearly?e.classList.remove('hidden'):e.classList.add('hidden'));d.style.transform=isYearly?'translateX(24px)':'translateX(0)'}
+    function openAuth(t){document.getElementById('authModal').classList.remove('hidden');document.body.style.overflow='hidden';switchAuthTab(t||'login');lucide.createIcons()}
+    function closeAuth(){document.getElementById('authModal').classList.add('hidden');document.body.style.overflow=''}
+    function switchAuthTab(t){const l=document.getElementById('loginForm'),s=document.getElementById('signupForm'),a=document.getElementById('tabLogin'),b=document.getElementById('tabSignup');if(t==='login'){l.classList.remove('hidden');s.classList.add('hidden');a.className='flex-1 py-2.5 rounded-md text-sm font-medium transition-all bg-white/10 text-stone-100';b.className='flex-1 py-2.5 rounded-md text-sm font-medium transition-all text-stone-500 hover:text-stone-300'}else{l.classList.add('hidden');s.classList.remove('hidden');b.className='flex-1 py-2.5 rounded-md text-sm font-medium transition-all bg-white/10 text-stone-100';a.className='flex-1 py-2.5 rounded-md text-sm font-medium transition-all text-stone-500 hover:text-stone-300'}lucide.createIcons()}
+    function togglePassword(i,b){const inp=document.getElementById(i);const p=inp.type==='password';inp.type=p?'text':'password';b.innerHTML=p?'<i data-lucide="eye-off" class="w-4 h-4"></i>':'<i data-lucide="eye" class="w-4 h-4"></i>';lucide.createIcons()}
+    document.getElementById('signupPassword')?.addEventListener('input',function(){const v=this.value;let s=0;if(v.length>=8)s++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^a-zA-Z0-9]/.test(v))s++;const c=['#ef4444','#f59e0b','#22c55e','#10b981'],l=['Weak','Fair','Good','Strong'];for(let i=1;i<=4;i++){document.getElementById('str'+i).style.backgroundColor=i<=s?c[s-1]:'rgba(255,255,255,0.1)'}const t=document.getElementById('strengthText');t.textContent=v.length>0?l[s-1]||'':'';t.style.color=v.length>0?c[s-1]||'#57534e':''});
+    function showToast(m,t='success'){const c=document.getElementById('toastContainer'),d=document.createElement('div'),ic=t==='success'?'check-circle':t==='error'?'alert-circle':'info',co=t==='success'?'text-emerald-400':t==='error'?'text-red-400':'text-blue-400';d.className='toast flex items-center gap-3 px-5 py-3.5 rounded-xl bg-[#1c1917] border border-white/10 shadow-2xl min-w-[300px]';d.innerHTML='<i data-lucide="'+ic+'" class="w-5 h-5 '+co+' shrink-0"></i><span class="text-sm text-stone-200">'+m+'</span>';c.appendChild(d);lucide.createIcons();setTimeout(()=>{d.classList.add('toast-exit');setTimeout(()=>d.remove(),300)},4000)}
+    function handleLogin(e){e.preventDefault();const em=document.getElementById('loginEmail').value;closeAuth();showToast('Welcome back! Logged in as '+em)}
+    function handleSignup(e){e.preventDefault();const n=document.getElementById('signupName').value;closeAuth();showToast('Account created! Welcome, '+n+' \ud83c\udf89')}
+    function socialAuth(p){closeAuth();showToast('Connecting to '+p+'...','info');setTimeout(()=>showToast('Signed in with '+p+' successfully!'),1500)}
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAuth()});
+  </script>
+</body>
+</html>
